@@ -24,6 +24,9 @@ export default defineConfig({
   // The maintenance form moved into the Resident Portal; keep the old URL working.
   redirects: {
     '/maintenance-request': '/residents/maintenance-request',
+    // 1720 Rollins Ave SE (the only 4BR) was sold in Nov 2026.
+    '/buildings/1720-rollins-ave-se': '/floor-plans',
+    '/floor-plans/4-bedroom': '/floor-plans',
   },
   // Cloudflare's build pipeline auto-installs this adapter on deploy regardless of
   // whether it's declared here, and defaults its image service to Cloudflare Images

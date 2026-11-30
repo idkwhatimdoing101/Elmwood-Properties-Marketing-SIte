@@ -56,22 +56,6 @@ export const buildingContent: BuildingContent[] = [
     ],
   },
   {
-    slug: "1720-rollins-ave-se",
-    address: "1720 Rollins Ave SE",
-    name: "1720 Rollins Ave SE",
-    heroDescription:
-      "A 4-bedroom house at 1720 Rollins Ave SE in Minneapolis' historic SE Como neighborhood, minutes from the University of Minnesota.",
-    overview:
-      "A 4-bedroom home near the U of M with a big yard and hardwood floors — lawn care and snow removal are handled for you.",
-    highlights: [
-      "Big yard, with lawn care and snow removal included",
-      "Hardwood floors throughout",
-      "Parking, washer-dryer, and appliances included",
-      "Garbage collection and 24/7 maintenance",
-      "Cats and dogs welcome",
-    ],
-  },
-  {
     slug: "817-12th-ave-se",
     address: "817 12th Ave SE",
     name: "817 12th Ave SE Apartments",

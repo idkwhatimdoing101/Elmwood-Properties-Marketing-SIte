@@ -1,4 +1,4 @@
-export type UnitType = "studio" | "oneBed" | "twoBed" | "threeBed" | "fourBed";
+export type UnitType = "studio" | "oneBed" | "twoBed" | "threeBed";
 
 export interface Building {
   address: string;
@@ -9,7 +9,6 @@ export const buildings: Building[] = [
   { address: "1040 Como Ave SE", slug: "1040-como-ave-se" },
   { address: "1100 Como Ave SE", slug: "1100-como-ave-se" },
   { address: "1410 Rollins Ave SE", slug: "1410-rollins-ave-se" },
-  { address: "1720 Rollins Ave SE", slug: "1720-rollins-ave-se" },
   { address: "817 12th Ave SE", slug: "817-12th-ave-se" },
   { address: "823 15th Ave SE", slug: "823-15th-ave-se" },
   { address: "837 15th Ave SE", slug: "837-15th-ave-se" },
@@ -54,13 +53,6 @@ export const unitTypeMeta: UnitTypeMeta[] = [
     slug: "3-bedroom",
     photo: { buildingSlug: "1410-rollins-ave-se", filename: "kitchenliving.jpg" },
   },
-  {
-    key: "fourBed",
-    name: "4 Bedroom",
-    beds: 4,
-    slug: "4-bedroom",
-    photo: { buildingSlug: "1720-rollins-ave-se", filename: "exterior.jpg" },
-  },
 ];
 
 export interface Offering {
@@ -80,12 +72,6 @@ export const offerings: Offering[] = [
   { buildingSlug: "1100-como-ave-se", unitType: "oneBed", price: 1300 },
   { buildingSlug: "1410-rollins-ave-se", unitType: "twoBed", price: 1750 },
   { buildingSlug: "1410-rollins-ave-se", unitType: "threeBed", price: 2100 },
-  {
-    buildingSlug: "1720-rollins-ave-se",
-    unitType: "fourBed",
-    price: null,
-    note: "This home is currently being sold — contact us for availability.",
-  },
   { buildingSlug: "817-12th-ave-se", unitType: "studio", price: 1200 },
   { buildingSlug: "817-12th-ave-se", unitType: "oneBed", price: 1300 },
   { buildingSlug: "817-12th-ave-se", unitType: "twoBed", price: 1500 },
