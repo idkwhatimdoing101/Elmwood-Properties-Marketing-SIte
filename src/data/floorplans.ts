@@ -75,6 +75,7 @@ export const offerings: Offering[] = [
   { buildingSlug: "817-12th-ave-se", unitType: "studio", price: 1200 },
   { buildingSlug: "817-12th-ave-se", unitType: "oneBed", price: 1300 },
   { buildingSlug: "817-12th-ave-se", unitType: "twoBed", price: 1500 },
+  { buildingSlug: "823-15th-ave-se", unitType: "studio", price: 1300 },
   { buildingSlug: "823-15th-ave-se", unitType: "oneBed", price: 1500 },
   { buildingSlug: "823-15th-ave-se", unitType: "threeBed", price: 2200 },
   { buildingSlug: "837-15th-ave-se", unitType: "threeBed", price: 2200, note: "Penthouse unit." },
