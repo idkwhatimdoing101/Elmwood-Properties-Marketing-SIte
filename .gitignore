@@ -26,3 +26,6 @@ pnpm-debug.log*
 # jetbrains setting folder
 .idea/
 /assets/
+
+# local secrets for wrangler dev (Stripe test key)
+.dev.vars

@@ -28,7 +28,7 @@ export const residentServices: ResidentService[] = [
     title: "Pay Rent",
     description: "Pay your monthly rent online.",
     cta: "Pay Rent",
-    status: "coming-soon",
+    status: "live",
   },
   {
     slug: "pay-deposit",

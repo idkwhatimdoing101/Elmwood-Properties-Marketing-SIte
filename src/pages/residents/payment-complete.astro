@@ -1,0 +1,32 @@
+---
+// Where Stripe sends tenants after a successful payment.
+import Layout from "../../layouts/Layout.astro";
+---
+
+<Layout
+  title="Payment Received"
+  description="Your Elmwood Apartments payment was received."
+  noindex
+>
+  <section class="section hero-sm">
+    <div class="wrap wrap--narrow">
+      <h1>Thank you, your payment was received</h1>
+      <p class="lede">
+        A receipt is on its way to your email. If you have any questions about your payment, call the office at
+        <a href="tel:+16126234488">(612) 623-4488</a>.
+      </p>
+      <a href="/residents" class="btn btn-outline">Back to Resident Portal</a>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .lede {
+    margin-bottom: 2rem;
+  }
+
+  .lede a {
+    color: var(--color-forest);
+    white-space: nowrap;
+  }
+</style>

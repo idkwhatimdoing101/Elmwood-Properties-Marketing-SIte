@@ -10,7 +10,9 @@ const site = "https://www.elmwood-properties.com";
 // noindex) until the real feature launches.
 const hiddenPages = residentServices
   .filter((s) => s.status === 'coming-soon')
-  .map((s) => `${site}/residents/${s.slug}`);
+  .map((s) => `${site}/residents/${s.slug}`)
+// Post-payment thank-you page: only reached from Stripe, never listed.
+hiddenPages.push(`${site}/residents/payment-complete`);
 
 // https://astro.build/config
 export default defineConfig({

@@ -1,0 +1,194 @@
+---
+// Online payment form shared by Pay Rent (and later Pay Deposit).
+// The tenant fills in who they are and how much to pay, sees the total with the
+// card fee, then is sent to a Stripe checkout page with that total already filled
+// in (created by src/pages/api/checkout.ts). The fee rate is set in
+// src/data/payments.ts.
+import { buildingContent } from "../data/buildings";
+import { cardFeeRate, maxPayment, minPayment, paymentTypes, type PaymentType } from "../data/payments";
+
+interface Props {
+  type: PaymentType;
+}
+
+const { type } = Astro.props;
+const { label } = paymentTypes[type];
+const feePercent = `${cardFeeRate * 100}%`;
+---
+
+<form class="payment-form" data-type={type} data-fee-rate={cardFeeRate} novalidate>
+  <div class="form-grid">
+    <div class="field field--full">
+      <label for="pay-name">Full name</label>
+      <input id="pay-name" name="name" type="text" autocomplete="name" required />
+    </div>
+    <div class="field field--full">
+      <label for="pay-email">Email (for your receipt)</label>
+      <input id="pay-email" name="email" type="email" autocomplete="email" required />
+    </div>
+    <div class="field">
+      <label for="pay-building">Building</label>
+      <select id="pay-building" name="building" required>
+        <option value="">Select your building</option>
+        {buildingContent.map((b) => <option>{b.address}</option>)}
+      </select>
+    </div>
+    <div class="field">
+      <label for="pay-unit">Unit number</label>
+      <input id="pay-unit" name="unit" type="text" required />
+    </div>
+    <div class="field field--full">
+      <label for="pay-amount">{label} amount you'd like to pay</label>
+      <div class="amount-input">
+        <span aria-hidden="true">$</span>
+        <input
+          id="pay-amount"
+          name="amount"
+          type="number"
+          inputmode="decimal"
+          min={minPayment}
+          max={maxPayment}
+          step="0.01"
+          placeholder="0.00"
+          required
+        />
+      </div>
+    </div>
+  </div>
+
+  <dl class="summary" data-summary hidden>
+    <div><dt>{label}</dt><dd data-sum-amount></dd></div>
+    <div><dt>Card processing fee ({feePercent})</dt><dd data-sum-fee></dd></div>
+    <div class="summary-total"><dt>Total charged</dt><dd data-sum-total></dd></div>
+  </dl>
+
+  <p class="form-error" data-error role="alert" hidden></p>
+
+  <button type="submit" class="btn btn-primary">Continue to secure payment</button>
+  <p class="secure-note">
+    You'll enter your card on Stripe's secure checkout page. Elmwood never sees or stores your card details.
+  </p>
+</form>
+
+<script>
+  const money = (cents: number) =>
+    (cents / 100).toLocaleString("en-US", { style: "currency", currency: "USD" });
+
+  document.querySelectorAll<HTMLFormElement>("form.payment-form").forEach((form) => {
+    const feeRate = Number(form.dataset.feeRate);
+    const summary = form.querySelector<HTMLElement>("[data-summary]")!;
+    const errorEl = form.querySelector<HTMLElement>("[data-error]")!;
+    const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const amountInput = form.elements.namedItem("amount") as HTMLInputElement;
+
+    // Same math as the server (src/data/payments.ts), so the total shown is the total charged.
+    const updateSummary = () => {
+      const cents = Math.round(Number(amountInput.value) * 100);
+      if (!(cents > 0)) {
+        summary.hidden = true;
+        return;
+      }
+      const fee = Math.round(cents * feeRate);
+      form.querySelector("[data-sum-amount]")!.textContent = money(cents);
+      form.querySelector("[data-sum-fee]")!.textContent = money(fee);
+      form.querySelector("[data-sum-total]")!.textContent = money(cents + fee);
+      summary.hidden = false;
+    };
+
+    amountInput.addEventListener("input", updateSummary);
+
+    const showError = (message: string) => {
+      errorEl.textContent = message;
+      errorEl.hidden = false;
+    };
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      errorEl.hidden = true;
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Opening secure checkout…";
+      try {
+        const data = Object.fromEntries(new FormData(form).entries());
+        const response = await fetch("/api/checkout", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...data, type: form.dataset.type }),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.url) throw new Error(result.error);
+        window.location.href = result.url;
+      } catch (err) {
+        showError(
+          (err instanceof Error && err.message) ||
+            "We couldn't start the payment. Please try again or call the office at (612) 623-4488.",
+        );
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Continue to secure payment";
+      }
+    });
+  });
+</script>
+
+<style>
+  .amount-input {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .amount-input span {
+    font-weight: 600;
+  }
+
+  .amount-input input {
+    flex: 1;
+  }
+
+  .summary {
+    margin: 1.75rem 0 0;
+    padding: 1rem 1.25rem;
+    background: var(--color-sage);
+    border-radius: var(--radius-md);
+  }
+
+  .summary div {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.3rem 0;
+  }
+
+  .summary dt,
+  .summary dd {
+    margin: 0;
+  }
+
+  .summary-total {
+    margin-top: 0.4rem;
+    padding-top: 0.6rem !important;
+    border-top: 1px solid var(--color-sage-line);
+    font-weight: 700;
+  }
+
+  .form-error {
+    margin: 1.25rem 0 0;
+    padding: 0.85rem 1.1rem;
+    border-radius: var(--radius-md);
+    background: #f6e6e0;
+    color: #7a3420;
+  }
+
+  .payment-form .btn {
+    margin-top: 1.75rem;
+  }
+
+  .secure-note {
+    margin-top: 1rem;
+    font-size: 0.8125rem;
+    color: var(--color-text-muted);
+  }
+</style>

@@ -1,0 +1,41 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import PaymentForm from "../../components/PaymentForm.astro";
+import { cardFeeRate } from "../../data/payments";
+---
+
+<Layout
+  title="Pay Rent"
+  description="Pay your Elmwood Apartments rent online by card."
+>
+  <section class="section">
+    <div class="wrap wrap--narrow">
+      <a href="/residents" class="back-link">← Resident Portal</a>
+      <h1>Pay Rent</h1>
+      <p class="lede">
+        Online card payments include a {cardFeeRate * 100}% card processing fee.
+        You can always pay by check at the office for free.
+      </p>
+      <PaymentForm type="rent" />
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .back-link {
+    display: inline-block;
+    margin-bottom: 1.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-forest);
+    text-decoration: none;
+  }
+
+  .back-link:hover {
+    text-decoration: underline;
+  }
+
+  .lede {
+    margin-bottom: 2rem;
+  }
+</style>
