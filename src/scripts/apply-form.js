@@ -8,24 +8,23 @@ const FIELDS = [
   { name: "email", label: "Email", kind: "email", prompt: "What is your email address? Say 'at' for the at sign and 'dot' for periods." },
   { name: "dob", label: "Date of birth", kind: "date", prompt: "What is your date of birth? Please include the year — for example, say January 5th, 1990." },
   { name: "moveInDate", label: "Desired move-in date", kind: "futureDate", prompt: "What date would you like to move in? For example, say October 1st." },
-  { name: "desiredBedrooms", label: "Desired bedrooms", kind: "bedrooms", prompt: "How many bedrooms are you looking for? You can say studio, 1, 2, 3, or 4." },
+  { name: "desiredBedrooms", label: "Desired bedrooms", kind: "bedrooms", prompt: "How many bedrooms are you looking for? You can say studio, 1, 2, or 3." },
+  { name: "hasRoommate", label: "Roommate", kind: "yesno", prompt: "Will you have a roommate? Please say yes or no." },
   {
-    name: "criminalHistory",
-    label: "Criminal history",
-    kind: "yesno",
-    prompt: "Do you have a criminal history? Please say yes or no.",
-    onAfter(form, queue, index) {
-      const value = form.elements.namedItem("criminalHistory").value;
-      if (value === "Yes" && !queue.includes("criminalHistoryDetails")) {
-        queue.splice(index + 1, 0, "criminalHistoryDetails");
-      }
-    },
+    name: "roommateName",
+    label: "Roommate's name",
+    kind: "name",
+    prompt: "What is your roommate's full name?",
+    // Follow-up fields: only shown, asked by voice, reviewed and sent when showIf is true.
+    showIf: (form) => form.elements.namedItem("hasRoommate").value === "Yes",
   },
+  { name: "criminalHistory", label: "Criminal history", kind: "yesno", prompt: "Do you have a criminal history? Please say yes or no." },
   {
     name: "criminalHistoryDetails",
     label: "Please explain",
     kind: "text",
     prompt: "Please briefly describe.",
+    showIf: (form) => form.elements.namedItem("criminalHistory").value === "Yes",
   },
 ];
 
@@ -46,11 +45,18 @@ function initApplyForm() {
     criminalDetailsField.hidden = criminalSelect.value !== "Yes";
   });
 
+  const roommateSelect = form.elements.namedItem("hasRoommate");
+  const roommateNameField = form.querySelector("[data-roommate-name]");
+  const roommateNameInput = form.elements.namedItem("roommateName");
+
+  roommateSelect.addEventListener("change", () => {
+    const hasRoommate = roommateSelect.value === "Yes";
+    roommateNameField.hidden = !hasRoommate;
+    roommateNameInput.required = hasRoommate;
+  });
+
   function visibleFields() {
-    return FIELDS.filter((field) => {
-      if (field.name === "criminalHistoryDetails") return criminalSelect.value === "Yes";
-      return true;
-    });
+    return FIELDS.filter((field) => !field.showIf || field.showIf(form));
   }
 
   function renderReview() {
@@ -132,6 +138,10 @@ function initApplyForm() {
 
     const accessKey = form.dataset.accessKey;
     const payload = Object.fromEntries(new FormData(form).entries());
+    // Don't send follow-up answers that no longer apply (e.g. a roommate name typed before switching to "No").
+    FIELDS.forEach((field) => {
+      if (field.showIf && !field.showIf(form)) delete payload[field.name];
+    });
     payload.access_key = accessKey;
     payload.subject = `New rental application — ${payload.firstName} ${payload.lastName}`;
     payload.from_name = "Elmwood Apartments Website";

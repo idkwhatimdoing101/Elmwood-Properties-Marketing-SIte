@@ -269,6 +269,11 @@ export class VoiceFillEngine {
   async runLoop() {
     while (this.running && this.index < this.queue.length) {
       const field = this.fields.find((f) => f.name === this.queue[this.index]);
+      // Follow-up questions (e.g. roommate's name) are only asked when they apply.
+      if (field.showIf && !field.showIf(this.form)) {
+        this.index += 1;
+        continue;
+      }
       await this.askField(field);
       if (!this.running) return;
 

@@ -9,12 +9,12 @@ const links: NavItem[] = [
   { href: "/amenities", label: "Amenities" },
   { href: "/neighborhood", label: "Neighborhood" },
   { href: "/gallery", label: "Gallery" },
-  { href: "/residents", label: "Residents", highlight: true },
   { href: "/contact", label: "Contact" },
   { href: "/apply", label: "Apply" },
 ];
 
-// highlight: shows the link in bold green so it stands out (used for Residents).
+// highlight: shows the link in bold green so it stands out.
+// (Residents isn't in this list: it's placed after the Book a Tour button below.)
 type NavItem = { href?: string; label: string; highlight?: boolean; children?: NavItem[] };
 
 const current = cleanPath(Astro.url.pathname);
@@ -105,6 +105,14 @@ const isCurrent = (href?: string) =>
           }
         </ul>
         <a href={calendlyUrl} target="_blank" rel="noopener" class="btn btn-primary nav__cta">Book a Tour</a>
+        <!-- Residents sits to the right of Book a Tour, set apart from the prospect links. -->
+        <a
+          href="/residents"
+          class="nav__link nav__link--highlight"
+          aria-current={isCurrent("/residents") ? "page" : undefined}
+        >
+          Residents
+        </a>
       </nav>
     </div>
   </header>

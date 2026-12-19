@@ -95,6 +95,18 @@ import { unitTypeMeta } from "../data/floorplans";
               {unitTypeMeta.map((type) => <option value={type.name}>{type.name}</option>)}
             </select>
           </div>
+          <div class="field">
+            <label for="hasRoommate">Will you have a roommate?</label>
+            <select id="hasRoommate" name="hasRoommate" required>
+              <option value="">Select one</option>
+              <option>Yes</option>
+              <option>No</option>
+            </select>
+          </div>
+          <div class="field" data-roommate-name hidden>
+            <label for="roommateName">Roommate's full name</label>
+            <input id="roommateName" name="roommateName" type="text" autocomplete="off" />
+          </div>
           <div class="field field--full">
             <label for="criminalHistory">Do you have a criminal history?</label>
             <select id="criminalHistory" name="criminalHistory" required>
